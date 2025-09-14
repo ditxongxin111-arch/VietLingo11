@@ -1,0 +1,461 @@
+IncludeLib("ITEM")
+Include("\\script\\lib\\awardtemplet.lua")
+Include("\\script\\lib\\log.lua")
+IncludeLib("TASKSYS")
+Include("\\script\\global\\signet_head.lua")
+Include("\\script\\missions\\basemission\\lib.lua")
+Include("\\script\\activitysys\\playerfunlib.lua")
+Include("\\script\\lib\\objbuffer_head.lua")
+Include("\\script\\task\\system\\task_string.lua");
+IncludeLib("LEAGUE")
+IncludeLib("ITEM")
+Include("\\script\\lib\\droptemplet.lua")
+Include("\\script\\lib\\progressbar.lua")
+
+function main() 
+
+	if CalcFreeItemCellCount() < 15 then
+		
+		Talk(1,"","H·y §Ó Trèng 15 ¤ Råi NhËn Th­ëng")
+		return 1
+	end
+	local tbOpt = {
+		{"ThiÕu L©m",ThieuLam},
+		-- {"Thiªn V­¬ng",ThienVuong},
+		{"Nga My",NgaMy},
+		{"Thóy Yªn",ThuyYen},
+		{"Ngò §éc",NguDoc},
+		{"§­êng M«n",DuongMon},
+		{"C¸i Bang",CaiBang123},
+		{"Thiªn NhÉn",ThienNhan},
+		{"C«n L«n",ConLon},
+		{"Vâ §ang",VoDang},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+return 1
+end
+----------------------------------------------------------------------------------------------------------------------
+function VoDang() 
+	local tbOpt = {
+		{"L¨ng Nh¹c Né L«i Giíi",VoDangQuyen},
+		{"CËp Phong Tam Thanh Phï",VoDangKiem},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+
+function VoDangQuyen() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end  
+ItemIndex = AddGoldItem(0,118)
+ ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function VoDangKiem() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end  
+ItemIndex = AddGoldItem(0,122)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+----------------------------------------------------------------------------------------------------------------------
+function ConLon() 
+	local tbOpt = {
+		{"S­¬ng Tinh Thanh Phong L÷ ®¸i",ConLonDao},
+		{"L«i Khung Phong L«i Thanh CÈm ®¸i",ConLonSet},
+		-- {"C«n L«n Bïa",ConLonBua},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+
+function ConLonDao() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end  
+ItemIndex = AddGoldItem(0,128)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function ConLonSet() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end  
+ItemIndex = AddGoldItem(0,133)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+function ConLonBua() 
+ItemIndex = AddGoldItem(0,1040)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+
+----------------------------------------------------------------------------------------------------------------------
+function ThienNhan() 
+	local tbOpt = {
+		{"Ma ThÞ s¬n  H¶i Phi Hång Lý",ThienNhanKich},
+		-- {"Ma S¸t Cö Háa Liªu Thiªn uyÓn",ThienNhanKic11h},
+		-- {"Thiªn NhÉn bua",ThienNhanbua},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+
+
+function ThienNhanKich()
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end  
+ItemIndex = AddGoldItem(0,115)
+ ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+-- SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+-----------------------------
+function CaiBang123() 
+	local tbOpt = {
+		{"§ång Cõu Gi¸ng Long C¸i Y",CaiBangb},
+		{"§ång Cõu TiÒm Long Yªu §¸i",CaiBangc},
+		{"§Þch Kh¸i Cöu §¹i C¸i Y",CaiBangb1},
+		{"§Þch Kh¸i CÈu TÝch B× Hé uyÓn",CaiBangb2},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+-----------------------------------------------------------------------------------------
+function CaiBangb1() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,97)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+function CaiBangb2() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,99)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function CaiBangb() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,92)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function CaiBangc() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,93)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+----------------------------------------------------------------------------------------------------------------------
+function DuongMon() 
+	local tbOpt = {
+		{"§Þa Ph¸ch KhÊu T©m tr¹c",DuongMonNo},
+		{"B¨ng Hµn T©m TiÔn Yªu KhÊu",DuongMondao},
+		{"S©m Hoµng Hån Gi¶o Yªu Thóc",DuongMontieu},
+		{"Thiªn Quang S©m La Thóc §¸i",DuongMonN222o},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+function DuongMonN222o() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,78)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function DuongMonNo() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,89)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function DuongMondao() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,73)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+
+function DuongMontieu() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,83)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+----------------------------------------------------------------------------------------------------------------------
+function NguDoc() 
+	local tbOpt = {
+		{"Minh ¶o Hñ Cèt Hé uyÓn",NguDocDao},
+		{"U Lung Thanh Ng« TriÒn yªu",NguDocDa11o},
+		-- {"Ngò §éc bïa",Ngu123Docchuong},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+
+
+function NguDocDao() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,64)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+function NguDocDa11o() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,58)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+
+
+----------------------------------------------------------------------------------------------------------------------
+function ThuyYen() 
+	local tbOpt = {
+		{"BÝch H¶i Hoµn Ch©u Vò Liªn",ThuyYenDao},
+		{"Tª Hoµng Phong TuyÕt B¹ch V©n Thóc §¸i",ThuyYenSongDao},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+
+function ThuyYenDao() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,52)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function ThuyYenSongDao() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,48)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+----------------------------------------------------------------------------------------------------------------------
+function NgaMy() 
+	local tbOpt = {
+		{"V« Gian PhÊt V©n Ti ®¸",NgaMyKiem},
+		{"V« Ma Ma Ni qu¸n",NgaMyChuong},
+		-- {"NGa My BUFF",NgaMyBUFF},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+
+function NgaMyKiem() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,33)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function NgaMyChuong() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,36)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+----------------------------------------------------------------------------------------------------------------------
+function ThieuLam() 
+	local tbOpt = {
+		{"Méng Long HuyÒn Ti Ph¸t ®¸i",ThieuLamQuyen},
+		{"Tø Kh«ng Hé ph¸p Yªu ®¸i",ThieuLamDao},
+		{"Phôc Ma ¤ Kim NhuyÔn §iÒu",ThieuLambong},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+
+function ThieuLamQuyen() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,3)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function ThieuLamDao() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,13)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+function ThieuLambong() 
+ItemIndex = AddGoldItem(0,8)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+------------------------------
+function ThienVuong() 
+	local tbOpt = {
+		{"KÕ NghiÖp Háa V©n Kú L©n Thñ",ThienVuongchuy},
+		{"H·m Thiªn thõa long chiÕn ngoa",ThienVuongdao},
+		-- {"Thiªn V­¬ng KÝch",ThienVuongkich},
+		{"KÕt Thóc §èi Tho¹i",No},
+	}
+	CreateNewSayEx("<color=green>Ng­¬i muèn chän m«n ph¸i nµo?<color>", tbOpt)
+end
+----------------------------------------------------------------------------------------
+function ThienVuongchuy() 
+ItemIndex = AddGoldItem(0,853)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function ThienVuongkich() 
+ItemIndex = AddGoldItem(0,850)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+
+function ThienVuongdao() 
+	local nSilverCount = CalcEquiproomItemCount(6,1,6489,1)
+		if nSilverCount<1 then
+		Say("x­a råi diÔm~!")
+		return 0;
+		end 
+ItemIndex = AddGoldItem(0,849)
+ITEM_SetExpiredTime(ItemIndex, 7200);
+SyncItem(ItemIndex); 
+--SetItemBindState(ItemIndex, -2)
+ConsumeEquiproomItem(1,6,1,6489,-1)
+end
+----------------------------------------------------------------------------------------------------------------------
