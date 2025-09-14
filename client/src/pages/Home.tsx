@@ -7,89 +7,10 @@ import StatsCards from '@/components/StatsCards';
 import ThemeToggle from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { scriptAnalysisApi, AnalysisResult } from '@/lib/scriptAnalysis';
+import { useToast } from '@/hooks/use-toast';
 
-// Mock validation logic for demonstration
-const validateLuaScript = (content: string): ValidationIssue[] => {
-  const issues: ValidationIssue[] = [];
-  const lines = content.split('\n');
-  
-  // Check for missing No() function
-  if (content.includes('"KÕt Thóc §èi Tho¹i",No') && !content.includes('function No()')) {
-    issues.push({
-      id: 'missing-no-function',
-      type: 'error',
-      severity: 'high',
-      title: 'Hàm No() không được định nghĩa',
-      description: 'Tất cả menu đều gọi hàm No() nhưng không tìm thấy định nghĩa.',
-      line: lines.findIndex(line => line.includes('"KÕt Thóc §èi Tho¹i",No')) + 1,
-      code: '{"KÕt Thóc §èi Tho¹i",No}',
-      suggestion: 'Định nghĩa hàm No() hoặc thay thế bằng hàm khác',
-      fixable: true
-    });
-  }
-  
-  // Check for ThieuLambong missing validation
-  const thieuLambongMatch = content.match(/function ThieuLambong\(\)[^}]+/);
-  if (thieuLambongMatch && !thieuLambongMatch[0].includes('nSilverCount')) {
-    const lineIndex = lines.findIndex(line => line.includes('function ThieuLambong()'));
-    issues.push({
-      id: 'missing-validation-thieulambong',
-      type: 'error',
-      severity: 'critical',
-      title: 'Thiếu kiểm tra điểm trong hàm ThieuLambong()',
-      description: 'Hàm ThieuLambong() không kiểm tra nSilverCount nhưng vẫn tiêu thụ item.',
-      line: lineIndex + 1,
-      code: thieuLambongMatch[0],
-      suggestion: 'Thêm kiểm tra nSilverCount giống như các hàm khác',
-      fixable: true
-    });
-  }
-  
-  // Check for inconsistent function names
-  const inconsistentFunctions = [
-    { pattern: /function CaiBang123\(\)/, name: 'CaiBang123', suggestion: 'CaiBang' },
-    { pattern: /function NguDocDa11o\(\)/, name: 'NguDocDa11o', suggestion: 'NguDocDao' }
-  ];
-  
-  inconsistentFunctions.forEach(func => {
-    const match = content.match(func.pattern);
-    if (match) {
-      const lineIndex = lines.findIndex(line => line.includes(`function ${func.name}()`));
-      issues.push({
-        id: `inconsistent-name-${func.name}`,
-        type: 'warning',
-        severity: 'medium',
-        title: 'Tên hàm không nhất quán',
-        description: `Hàm ${func.name}() có tên không chuẩn.`,
-        line: lineIndex + 1,
-        code: `function ${func.name}()`,
-        suggestion: `Đổi tên thành ${func.suggestion}() để nhất quán`,
-        fixable: true
-      });
-    }
-  });
-  
-  // Check for commented code
-  const commentedLines = lines
-    .map((line, index) => ({ line, index: index + 1 }))
-    .filter(({ line }) => line.trim().startsWith('--') && line.includes('function'));
-    
-  commentedLines.forEach(({ line, index }) => {
-    issues.push({
-      id: `commented-code-${index}`,
-      type: 'suggestion',
-      severity: 'low',
-      title: 'Code bị comment không cần thiết',
-      description: 'Có một số phần code bị comment có thể cần được xem xét.',
-      line: index,
-      code: line.trim(),
-      suggestion: 'Xóa hoặc kích hoạt lại các dòng code này',
-      fixable: false
-    });
-  });
-  
-  return issues;
-};
+// Remove mock validation logic - now using real API
 
 export default function Home() {
   const [currentFile, setCurrentFile] = useState<File | null>(null);
@@ -97,6 +18,8 @@ export default function Home() {
   const [validationIssues, setValidationIssues] = useState<ValidationIssue[]>([]);
   const [isValidating, setIsValidating] = useState(false);
   const [highlightLines, setHighlightLines] = useState<number[]>([]);
+  const [currentAnalysis, setCurrentAnalysis] = useState<AnalysisResult | null>(null);
+  const { toast } = useToast();
 
   const handleFileSelect = (file: File, content: string) => {
     setCurrentFile(file);
@@ -107,19 +30,33 @@ export default function Home() {
   };
 
   const handleValidate = async () => {
-    if (!scriptContent) return;
+    if (!currentFile) return;
     
     setIsValidating(true);
     console.log('Starting validation...');
     
-    // Simulate validation delay
-    setTimeout(() => {
-      const issues = validateLuaScript(scriptContent);
-      setValidationIssues(issues);
-      setHighlightLines(issues.filter(i => i.line).map(i => i.line!));
+    try {
+      const result = await scriptAnalysisApi.analyzeScript(currentFile);
+      setCurrentAnalysis(result);
+      setValidationIssues(result.issues);
+      setHighlightLines(result.issues.filter(i => i.line).map(i => i.line!));
+      
+      toast({
+        title: "Phân tích hoàn thành",
+        description: `Tìm thấy ${result.issues.length} vấn đề trong script`,
+      });
+      
+      console.log('Validation completed, found', result.issues.length, 'issues');
+    } catch (error) {
+      console.error('Validation failed:', error);
+      toast({
+        title: "Lỗi phân tích",
+        description: error instanceof Error ? error.message : "Không thể phân tích script",
+        variant: "destructive"
+      });
+    } finally {
       setIsValidating(false);
-      console.log('Validation completed, found', issues.length, 'issues');
-    }, 1500);
+    }
   };
 
   const handleGoToLine = (line: number) => {
@@ -127,22 +64,53 @@ export default function Home() {
     console.log('Navigating to line:', line);
   };
 
-  const handleApplyFix = (issueId: string) => {
+  const handleApplyFix = async (issueId: string) => {
     const issue = validationIssues.find(i => i.id === issueId);
-    if (!issue) return;
+    if (!issue || !currentAnalysis) return;
     
-    // Remove the fixed issue
-    setValidationIssues(prev => prev.filter(i => i.id !== issueId));
-    console.log('Applied fix for issue:', issueId);
+    try {
+      let fixType = 'auto-fix';
+      if (issue.title.includes('kiểm tra điểm')) {
+        fixType = 'add-validation';
+      }
+      
+      const result = await scriptAnalysisApi.applyFix(currentAnalysis.id, issueId, fixType);
+      
+      if (result.success) {
+        setScriptContent(result.fixedContent);
+        setValidationIssues(prev => prev.filter(i => i.id !== issueId));
+        
+        toast({
+          title: "Đã áp dụng sửa",
+          description: result.appliedFix.description,
+        });
+        
+        console.log('Applied fix for issue:', issueId);
+      }
+    } catch (error) {
+      console.error('Failed to apply fix:', error);
+      toast({
+        title: "Lỗi áp dụng sửa",
+        description: error instanceof Error ? error.message : "Không thể áp dụng sửa",
+        variant: "destructive"
+      });
+    }
   };
 
-  const stats = {
-    totalIssues: validationIssues.length,
-    errors: validationIssues.filter(i => i.type === 'error').length,
-    warnings: validationIssues.filter(i => i.type === 'warning').length,
-    suggestions: validationIssues.filter(i => i.type === 'suggestion').length,
+  const stats = currentAnalysis ? {
+    totalIssues: currentAnalysis.stats.totalIssues,
+    errors: currentAnalysis.stats.errors,
+    warnings: currentAnalysis.stats.warnings,
+    suggestions: currentAnalysis.stats.suggestions,
+    filesProcessed: 1,
+    lastValidation: new Date()
+  } : {
+    totalIssues: 0,
+    errors: 0,
+    warnings: 0,
+    suggestions: 0,
     filesProcessed: currentFile ? 1 : 0,
-    lastValidation: validationIssues.length > 0 ? new Date() : undefined
+    lastValidation: undefined
   };
 
   return (
